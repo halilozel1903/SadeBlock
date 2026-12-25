@@ -7,10 +7,16 @@ permissions:
   contents: read
 jobs:
   macos:
-    runs-on: macos-14
-    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Show Xcode version
+        run: xcodebuild -version
       - name: Build the macOS app and Safari extension
         run: xcodebuild -project SadeBlock.xcodeproj -scheme SadeBlock -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Compile rules with WebKit and check URL boundaries

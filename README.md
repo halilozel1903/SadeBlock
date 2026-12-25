@@ -15,7 +15,7 @@
 
 SadeBlock combines a small, inspectable ruleset with a SwiftUI companion app. Safari applies the blocking rules; the app helps you check extension status and reload the bundled filters. There are no accounts, analytics SDKs, external package dependencies, or subscription services.
 
-> **Early-stage project:** SadeBlock currently ships 129 manually maintained rules. It is a starting point for native Safari ad blocking, not a comprehensive or automatically updated filter subscription. YouTube and other in-video ads are not guaranteed to be blocked.
+> **Early-stage project:** SadeBlock currently ships 192 manually maintained rules. It is a starting point for native Safari ad blocking, not a comprehensive or automatically updated filter subscription. YouTube and other in-video ads are not guaranteed to be blocked.
 
 [Get started](#getting-started) · [How it works](#how-it-works) · [Limitations](#limitations) · [Contribute](CONTRIBUTING.md)
 
@@ -30,7 +30,7 @@ These are **illustrations of the same sample page**, not screenshots of a live w
 ## Features
 
 - **Native Safari content blocking:** declarative rules handled by Safari, with no injected JavaScript from the extension.
-- **Ad and tracker filtering:** 127 domain rules target third-party requests to advertising, header-bidding (Prebid) and tracking services, including Google Ad Manager, Yandex and Turkish ad networks such as Mediazone, Admatic and Virgül.
+- **Ad and tracker filtering:** 190 domain rules target third-party requests to advertising, header-bidding (Prebid) and tracking services, including Google Ad Manager, Yandex and Turkish ad networks such as Mediazone, Admatic and Virgül.
 - **Cosmetic filtering:** a generic rule hides Google Ad Manager/AdSense slots (including sticky anchor ads), Yandex, Taboola and Outbrain widgets; a site-specific rule cleans up webtekno.com ad columns and sponsored links.
 - **Private by design:** no browsing-history access, request logging, telemetry, or collection endpoints.
 - **Native macOS interface:** an English SwiftUI dashboard shows Safari’s reported activation state and provides rule reloading.
@@ -42,7 +42,7 @@ These are **illustrations of the same sample page**, not screenshots of a live w
 | --- | --- |
 | Operating system | macOS 13 Ventura or later |
 | Browser | Safari on macOS |
-| Development | Xcode 15 or later with the macOS SDK |
+| Development | Xcode 16 or later with the macOS SDK |
 | Local testing | Select the same Apple development team for both Xcode targets; unsigned builds need Safari’s development setting |
 | Distribution | Appropriate Apple signing and distribution setup; this repository is not an App Store release |
 
@@ -108,7 +108,7 @@ SwiftUI companion app → checks activation / requests rule reloads
 
 The extension returns the bundled JSON through `NSExtensionRequestHandling`. Safari compiles and applies those rules. The companion app uses `SFContentBlockerManager` to query activation and request reloads.
 
-Domain patterns are anchored to the URL’s hostname. This helps avoid treating a normal page as an ad request merely because its path or query contains an advertising domain. Network rules are restricted to third-party loads; cosmetic rules apply to matching page elements.
+Domain patterns cover HTTP(S) and WebSocket requests and are anchored to the URL’s hostname. This helps avoid treating a normal page as an ad request merely because its path or query contains an advertising domain. Network rules are restricted to third-party loads; cosmetic rules apply to matching page elements.
 
 Read more about [Apple’s Content Blocker architecture](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ContentBlocker.html).
 
@@ -121,7 +121,7 @@ A domain-blocking rule follows this structure:
 ```json
 {
   "trigger": {
-    "url-filter": "^https?://([^/]+\\.)?ads-example\\.com(:[0-9]+)?/",
+    "url-filter": "^[htpws]+://([^/]+\\.)?ads-example\\.com(:[0-9]+)?/",
     "load-type": ["third-party"]
   },
   "action": { "type": "block" }
@@ -141,11 +141,11 @@ swift Tests/ValidateRules.swift Blocker/blockerList.json
 The validation script:
 
 - Compiles the entire ruleset with the real WebKit content-rule compiler.
-- Checks seven representative ad/tracker URLs and seven URLs that must not match.
-- Verifies that domain-blocking rules remain restricted to third-party requests.
+- Checks representative ad/tracker URLs, including WebSocket ones, and URLs that must not match.
+- Verifies that domain-blocking rules remain restricted to third-party requests and that none is duplicated.
 - Removes its temporary compiled rules after validation.
 
-The initial local Release build and all URL cases passed. These checks verify rule syntax and selected URL boundaries; they do **not** establish blocking effectiveness across live websites. Safari activation, visual filtering, and real-world site compatibility still require manual testing. GitHub Actions also builds the app and runs the rule validator on macOS.
+The initial local Release build and all URL cases passed. These checks verify rule syntax and selected URL boundaries; they do **not** establish blocking effectiveness across live websites. Safari activation, visual filtering, and real-world site compatibility still require manual testing. GitHub Actions also builds the app and runs the rule validator on several macOS and Xcode versions.
 
 ## Limitations
 

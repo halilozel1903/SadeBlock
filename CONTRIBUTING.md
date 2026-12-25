@@ -19,9 +19,10 @@ Do not include cookies, access tokens, account details, or private browsing logs
 1. Fork the repository and create a focused branch.
 2. Make the change. Keep domain patterns anchored and avoid generic selectors that could hide real content.
 3. For filter changes, add representative positive and negative URL cases in `Tests/ValidateRules.swift` when relevant.
-4. Run the Release build and rule validation commands in the README.
-5. For UI or filter changes, manually verify behavior in Safari and describe what you checked.
-6. Open a pull request explaining the problem, expected behavior, and test results.
+4. For a release, raise both `CFBundleShortVersionString` and `CFBundleVersion` in `App/Info.plist` and `Blocker/Info.plist`.
+5. Run the Release build and rule validation commands in the README.
+6. For UI or filter changes, manually verify behavior in Safari and describe what you checked.
+7. Open a pull request explaining the problem, expected behavior, and test results.
 
 Avoid unrelated formatting changes or generated Xcode user settings. Do not commit signing identities, provisioning profiles, binaries, or personal configuration.
 
